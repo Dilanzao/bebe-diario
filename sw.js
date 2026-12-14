@@ -1,5 +1,5 @@
 // Service worker: guarda o app no celular pra ele abrir mesmo sem internet.
-const CACHE_NAME = 'bebediario-v2';
+const CACHE_NAME = 'bebediario-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -14,7 +14,11 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    // cache: 'reload' ignora o cache HTTP do GitHub Pages (10 min), senão uma versão nova
+    // do app poderia guardar arquivos antigos até a próxima troca de versão
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
   );
 });
 
