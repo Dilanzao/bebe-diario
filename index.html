@@ -372,7 +372,7 @@
       <input type="file" id="restore-file" accept="application/json" style="display:none" onchange="App.restaurarBackup(this.files[0])">
       <div class="listitem">
         <div class="ico">ℹ️</div>
-        <div class="txt"><div class="t1">Sobre</div><div class="t2">Seus dados ficam neste celular. O Google Drive só é usado se você conectar.</div></div>
+        <div class="txt"><div class="t1">Sobre</div><div class="t2">Seus dados ficam neste celular. O Google Drive só é usado se você conectar.</div><div class="t2">Versão 5</div></div>
       </div>
     </div>
     <div class="bignav">
@@ -404,6 +404,16 @@
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+    // Quando chega uma versão nova do app, recarrega uma vez pra já usar ela
+    // (só se já havia uma versão antiga controlando a página, pra não recarregar na 1ª visita).
+    if (navigator.serviceWorker.controller) {
+      let recarregou = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (recarregou) return;
+        recarregou = true;
+        location.reload();
+      });
+    }
   }
 </script>
 </body>
