@@ -333,10 +333,26 @@
         <div class="txt"><div class="t1">Dados do bebê</div><div class="t2" id="mais-bebe-sub">Nome e data de nascimento</div></div>
         <div class="chev">›</div>
       </div>
-      <div class="listitem" onclick="Drive.toggleSignIn()">
+      <div class="listitem" id="drive-not-configured" style="display:none">
         <div class="ico">☁️</div>
-        <div class="txt"><div class="t1" id="drive-status-title">Sincronizar com Google Drive</div><div class="t2" id="drive-status-sub">Toque pra conectar a conta do Google</div></div>
+        <div class="txt"><div class="t1">Sincronizar com Google Drive</div><div class="t2">Ainda não configurado — veja o guia de instalação</div></div>
+      </div>
+      <div class="listitem" id="drive-connected-row" style="display:none" onclick="Drive.disconnect()">
+        <div class="ico">☁️</div>
+        <div class="txt"><div class="t1" id="drive-status-title">Conectado</div><div class="t2" id="drive-status-sub"></div></div>
         <div class="chev">›</div>
+      </div>
+      <div id="drive-disconnected-block" style="display:none">
+        <div class="listitem" onclick="Drive.connectNew()">
+          <div class="ico">☁️</div>
+          <div class="txt"><div class="t1">Sou o primeiro a conectar</div><div class="t2">Cria o diário no meu Google Drive</div></div>
+          <div class="chev">›</div>
+        </div>
+        <div class="listitem" onclick="Drive.connectExisting()">
+          <div class="ico">🔗</div>
+          <div class="txt"><div class="t1">Já existe um diário</div><div class="t2">Escolher o arquivo compartilhado no Drive</div></div>
+          <div class="chev">›</div>
+        </div>
       </div>
       <div class="listitem" onclick="App.exportarCsv()">
         <div class="ico">📤</div>
