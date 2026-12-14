@@ -11,6 +11,8 @@ App: **https://dilanzao.github.io/bebe-diario/**
 
 ## 2. Configurar a sincronização pelo Google Drive (feito uma vez só, pelo Dilan)
 
+**Já feito em 14/12/2026 — não precisa repetir.** Fica aqui só como referência (projeto `Diario do Bebe` no Google Cloud).
+
 Tudo gratuito. Passo a passo no Google Cloud Console:
 
 1. Acesse `console.cloud.google.com` e entre com sua conta Google.
@@ -31,6 +33,7 @@ Tudo gratuito. Passo a passo no Google Cloud Console:
 ## 3. Conectar os dois celulares
 
 1. Combinem quem conecta primeiro. Nesse celular: app → **Mais** → **"Sou o primeiro a conectar"**. Faça login com a conta Google desse celular.
+   - O Google vai mostrar **"O Google não verificou este app"**. É normal: o app é só de vocês dois e não passou pela verificação pública do Google. Toque em **Continuar** e depois permita o acesso ao Drive.
 2. O app cria o arquivo `bebediario-dados.json` no Google Drive dessa conta e avisa: compartilhe esse arquivo com a outra pessoa.
    - Abra o Google Drive (app ou site), ache `bebediario-dados.json`, toque em **Compartilhar**, adicione o e-mail do Google da outra pessoa com permissão de **Editor**.
 3. No outro celular: app → **Mais** → **"Já existe um diário"**. Faça login com a conta Google desse celular e escolha o arquivo compartilhado na lista.
