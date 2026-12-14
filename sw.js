@@ -1,5 +1,5 @@
 // Service worker: guarda o app no celular pra ele abrir mesmo sem internet.
-const CACHE_NAME = 'bebediario-v1';
+const CACHE_NAME = 'bebediario-v2';
 const ASSETS = [
   './',
   './index.html',
