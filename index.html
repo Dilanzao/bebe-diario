@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Diário do Bebê</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="description" content="Caderno de anotações do bebê: mamadas, fraldas, sono, remédios, peso e mais.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root{
+    --bg:#0f1115; --surface:#171a21; --surface2:#1f2430; --surface3:#272e3d;
+    --text:#f1f3f6; --muted:#8b93a3; --border:#2a3040;
+    --mamada-peito:#ff8fab; --mamada-mama:#7cc6fe; --fralda:#ffd166; --sono:#9d8cff;
+    --remedio:#ff6b6b; --medida:#4ecdc4; --banho:#5bc0eb; --vacina:#c77dff; --obs:#a0c4ff;
+    --good:#4ecdc4; --bad:#ff6b6b; --radius:20px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%; overflow:hidden;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    overscroll-behavior-y:none;
+  }
+  #app{max-width:520px; margin:0 auto; height:100vh; height:100dvh; display:flex; flex-direction:column; overflow:hidden;}
+  .screen{flex:1; display:none; flex-direction:column; min-height:0;}
+  .screen.active{display:flex;}
+  .content{flex:1; overflow-y:auto; padding:0 18px 24px; -webkit-overflow-scrolling:touch;}
+  .topbar{display:flex; align-items:center; gap:10px; padding:calc(10px + env(safe-area-inset-top)) 14px 10px; flex:none;}
+  .topbar h1{font-size:19px; margin:0; font-weight:700; flex:1;}
+  .backbtn{
+    width:42px; height:42px; border-radius:50%; background:var(--surface2);
+    border:none; color:var(--text); font-size:20px; display:flex; align-items:center;
+    justify-content:center; cursor:pointer; flex:none;
+  }
+  .headlink{background:none; border:none; color:var(--muted); font-size:14px; cursor:pointer; padding:10px;}
+  .header{padding:calc(10px + env(safe-area-inset-top)) 18px 6px; flex:none;}
+  .header .baby{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .header .baby .name{font-size:22px; font-weight:800;}
+  .header .baby .age{color:var(--muted); font-size:13px; margin-top:2px;}
+  .avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#7cc6fe,#9d8cff); display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px; flex:none; border:none; color:#0f1115; cursor:pointer;}
+  .chips{display:flex; gap:8px; overflow-x:auto; padding:12px 0 4px; scrollbar-width:none;}
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{flex:none; background:var(--surface2); border:1px solid var(--border); border-radius:14px; padding:10px 14px; font-size:13px; color:var(--text); white-space:nowrap;}
+  .chip b{display:block; font-size:15px;}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px;}
+  .tile{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px 14px; min-height:92px; display:flex; flex-direction:column; justify-content:space-between; cursor:pointer; transition:transform .08s;}
+  .tile:active{transform:scale(.96); background:var(--surface2);}
+  .tile .ico{width:38px;height:38px;border-radius:12px; display:flex;align-items:center;justify-content:center; font-size:19px;}
+  .tile .lbl{font-size:15px; font-weight:700; margin-top:10px;}
+  .tile .sub{font-size:11px; color:var(--muted);}
+  .bignav{display:flex; border-top:1px solid var(--border); background:var(--bg); flex:none; padding-bottom:calc(4px + env(safe-area-inset-bottom));}
+  .navbtn{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 0 6px; color:var(--muted); background:none; border:none; font-size:11px; cursor:pointer;}
+  .navbtn .dot{font-size:18px;}
+  .navbtn.active{color:#fff;}
+  .primarybar{flex:none; padding:14px 18px calc(20px + env(safe-area-inset-bottom)); border-top:1px solid var(--border);}
+  .btn{width:100%; border:none; border-radius:16px; padding:17px; font-size:16px; font-weight:800; cursor:pointer;}
+  .btn.primary{background:#fff; color:#0f1115;}
+  .btn.primary:active{background:#dcdcdc;}
+  .btn.ghost{background:var(--surface2); color:var(--text); margin-top:10px;}
+  .btn.danger{background:var(--bad); color:#fff;}
+  .btn:disabled{opacity:.45;}
+  .seg{display:flex; background:var(--surface2); border-radius:14px; padding:4px; gap:4px; margin:14px 0;}
+  .seg button{flex:1; border:none; background:none; color:var(--muted); padding:12px; border-radius:11px; font-size:14px; font-weight:700; cursor:pointer;}
+  .seg button.active{background:var(--surface3); color:#fff;}
+  .rowchips{display:flex; gap:10px; flex-wrap:wrap; margin:10px 0;}
+  .rowchips .pill{padding:12px 18px; border-radius:30px; background:var(--surface2); border:1px solid var(--border); color:var(--text); font-weight:700; font-size:14px; cursor:pointer;}
+  .rowchips .pill.active{background:#fff; color:#0f1115; border-color:#fff;}
+  .field{margin:14px 0;}
+  .field label{font-size:12px; color:var(--muted); display:block; margin-bottom:6px;}
+  .field input, .field textarea{width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:14px; color:var(--text); font-size:15px; font-family:inherit;}
+  .field textarea{min-height:100px; resize:none;}
+  .timercircle{width:200px; height:200px; border-radius:50%; margin:18px auto; background:var(--surface2); border:3px solid var(--mamada-peito); display:flex; align-items:center; justify-content:center; flex-direction:column; cursor:pointer;}
+  .timercircle .time{font-size:40px; font-weight:800; font-variant-numeric:tabular-nums;}
+  .timercircle .lab{color:var(--muted); font-size:13px; margin-top:6px; text-align:center; padding:0 16px;}
+  .bigtap{width:100%; padding:30px; border-radius:var(--radius); border:none; font-size:19px; font-weight:800; color:#0f1115; cursor:pointer; text-align:center; margin-top:14px;}
+  .stepper{display:flex; align-items:center; justify-content:space-between; background:var(--surface2); border-radius:14px; padding:6px;}
+  .stepper button{width:48px;height:48px;border-radius:12px;border:none;background:var(--surface3);color:#fff;font-size:22px;font-weight:800;cursor:pointer;}
+  .stepper .val{font-size:24px; font-weight:800;}
+  .toast{position:fixed; left:18px; right:18px; bottom:calc(96px + env(safe-area-inset-bottom)); max-width:484px; margin:0 auto; background:#fff; color:#0f1115; padding:14px 16px; border-radius:14px; font-weight:700; font-size:14px; text-align:center; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; transform:translateY(8px); z-index:50;}
+  .toast.show{opacity:1; transform:translateY(0);}
+  .day-group{margin-top:18px;}
+  .day-label{color:var(--muted); font-size:12px; font-weight:700; text-transform:uppercase; margin-bottom:8px; letter-spacing:.04em;}
+  .entry{display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border);}
+  .entry .ico{width:38px;height:38px;border-radius:11px; display:flex;align-items:center;justify-content:center; flex:none; font-size:17px;}
+  .entry .txt{flex:1; min-width:0;}
+  .entry .txt .t1{font-size:14px; font-weight:700;}
+  .entry .txt .t2{font-size:12px; color:var(--muted);}
+  .entry .time{font-size:12px; color:var(--muted); flex:none; text-align:right;}
+  .entry .del{background:none; border:none; color:var(--muted); font-size:18px; padding:6px 0 6px 8px; cursor:pointer;}
+  .empty{color:var(--muted); text-align:center; padding:60px 20px; font-size:14px;}
+  .cards{display:flex; flex-direction:column; gap:12px; margin-top:12px;}
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:16px;}
+  .card .h{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+  .card .h .ico{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center; font-size:15px;}
+  .card .h .t{font-weight:800; font-size:15px;}
+  .card .big{font-size:26px; font-weight:800;}
+  .card .small{color:var(--muted); font-size:12px;}
+  .listitem{display:flex; align-items:center; gap:14px; padding:16px 0; border-bottom:1px solid var(--border); cursor:pointer;}
+  .listitem .ico{width:40px;height:40px;border-radius:12px;background:var(--surface2);display:flex;align-items:center;justify-content:center;flex:none; font-size:18px;}
+  .listitem .txt{flex:1;}
+  .listitem .txt .t1{font-weight:700; font-size:14px;}
+  .listitem .txt .t2{font-size:12px; color:var(--muted);}
+  .chev{margin-left:auto; color:var(--muted);}
+  .pulse{animation:pulse 1.6s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+  input[type=date]::-webkit-calendar-picker-indicator, input[type=time]::-webkit-calendar-picker-indicator{filter:invert(1);}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ONBOARDING -->
+  <div class="screen" id="screen-onboarding">
+    <div class="content" style="padding-top:60px;">
+      <h1 style="font-size:24px;">Vamos começar 👶</h1>
+      <p style="color:var(--muted); font-size:14px;">É rapidinho. Só pra calcular a idade do bebê nas telas.</p>
+      <div class="field"><label>Nome do bebê</label><input type="text" id="ob-nome" placeholder="ex.: Theo"></div>
+      <div class="field"><label>Data de nascimento</label><input type="date" id="ob-nasc"></div>
+    </div>
+    <div class="primarybar">
+      <button class="btn primary" onclick="App.finishOnboarding()">Começar a usar</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen" id="screen-home">
+    <div class="header">
+      <div class="baby">
+        <div>
+          <div class="name" id="home-greeting">Oi!</div>
+          <div class="age" id="home-age">—</div>
+        </div>
+        <button class="avatar" id="home-avatar" onclick="App.go('mais')">•</button>
+      </div>
+      <div class="chips" id="home-chips"></div>
+    </div>
+    <div class="content">
+      <div class="grid">
+        <div class="tile" onclick="App.go('mamada')"><div class="ico" style="background:#ff8fab22">🤱</div><div class="lbl">Mamada</div><div class="sub">peito ou mamadeira</div></div>
+        <div class="tile" onclick="App.go('fralda')"><div class="ico" style="background:#ffd16622">🧷</div><div class="lbl">Fralda</div><div class="sub">toque pra registrar</div></div>
+        <div class="tile" onclick="App.go('sono')"><div class="ico" style="background:#9d8cff22">😴</div><div class="lbl">Sono</div><div class="sub">iniciar / acordou</div></div>
+        <div class="tile" onclick="App.go('remedio')"><div class="ico" style="background:#ff6b6b22">💊</div><div class="lbl">Remédio</div><div class="sub">nome e dose</div></div>
+        <div class="tile" onclick="App.go('medidas')"><div class="ico" style="background:#4ecdc422">⚖️</div><div class="lbl">Peso &amp; altura</div><div class="sub">acompanhar evolução</div></div>
+        <div class="tile" onclick="App.go('banho')"><div class="ico" style="background:#5bc0eb22">🛁</div><div class="lbl">Banho</div><div class="sub">toque pra registrar</div></div>
+        <div class="tile" onclick="App.go('vacina')"><div class="ico" style="background:#c77dff22">💉</div><div class="lbl">Vacina / consulta</div><div class="sub">data e observação</div></div>
+        <div class="tile" onclick="App.go('obs')"><div class="ico" style="background:#a0c4ff22">📝</div><div class="lbl">Observação</div><div class="sub">anotar qualquer coisa</div></div>
+      </div>
+    </div>
+    <div class="bignav">
+      <button class="navbtn active" data-nav="home" onclick="App.go('home')"><span class="dot">●</span><span>Início</span></button>
+      <button class="navbtn" data-nav="historico" onclick="App.go('historico')"><span class="dot">▤</span><span>Histórico</span></button>
+      <button class="navbtn" data-nav="resumo" onclick="App.go('resumo')"><span class="dot">◧</span><span>Resumo</span></button>
+      <button class="navbtn" data-nav="mais" onclick="App.go('mais')"><span class="dot">⋯</span><span>Mais</span></button>
+    </div>
+  </div>
+
+  <!-- MAMADA -->
+  <div class="screen" id="screen-mamada">
+    <div class="topbar"><button class="backbtn" onclick="App.go('home')">←</button><h1>Mamada</h1></div>
+    <div class="content">
+      <div class="seg">
+        <button class="active" id="seg-peito" onclick="App.mamadaSetTipo('peito')">Peito</button>
+        <button id="seg-mama" onclick="App.mamadaSetTipo('mamadeira')">Mamadeira</button>
+      </div>
+      <div id="box-peito">
+        <div class="rowchips">
+          <div class="pill active" id="lado-esq" onclick="App.mamadaSetLado('esq')">Esquerdo</div>
+          <div class="pill" id="lado-dir" onclick="App.mamadaSetLado('dir')">Direito</div>
+        </div>
+        <div class="timercircle" onclick="App.mamadaToggleTimer()">
+          <div class="time" id="timerText">00:00</div>
+          <div class="lab" id="timerLab">toque pra iniciar</div>
+        </div>
+      </div>
+      <div id="box-mama" style="display:none">
+        <div class="field"><label>Quantidade (ml)</label></div>
+        <div class="rowchips" id="ml-chips">
+          <div class="pill" onclick="App.mamadaSetMl(30,this)">30 ml</div>
+          <div class="pill" onclick="App.mamadaSetMl(60,this)">60 ml</div>
+          <div class="pill active" onclick="App.mamadaSetMl(90,this)">90 ml</div>
+          <div class="pill" onclick="App.mamadaSetMl(120,this)">120 ml</div>
+          <div class="pill" onclick="App.mamadaSetMl(150,this)">150 ml</div>
+        </div>
+        <div class="field"><label>Ou digite outro valor</label><input type="number" id="ml-custom" placeholder="ex.: 75" oninput="App.mamadaCustomMl(this.value)"></div>
+      </div>
+    </div>
+    <div class="primarybar">
+      <button class="btn primary" onclick="App.mamadaSalvar()">Salvar</button>
+    </div>
+  </div>
+
+  <!-- FRALDA -->
+  <div class="screen" id="screen-fralda">
+    <div class="topbar"><button class="backbtn" onclick="App.go('home')">←</button><h1>Fralda</h1></div>
+    <div class="content">
+      <p style="color:var(--muted); font-size:13px; margin-top:0;">Toque numa opção — já salva na hora.</p>
+      <button class="bigtap" style="background:var(--fralda)" onclick="App.fraldaSalvar('xixi')">💧 Xixi</button>
+      <button class="bigtap" style="background:#b98b4a" onclick="App.fraldaSalvar('coco')">💩 Cocô</button>
+      <button class="bigtap" style="background:#8a7bd1; color:#fff" onclick="App.fraldaSalvar('ambos')">🧷 Os dois</button>
+      <button class="btn ghost" onclick="App.go('home')">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- SONO -->
+  <div class="screen" id="screen-sono">
+    <div class="topbar"><button class="backbtn" onclick="App.go('home')">←</button><h1>Sono</h1></div>
+    <div class="content">
+      <div class="timercircle" style="border-color:var(--sono)" onclick="App.sonoToggle()">
+        <div class="time" id="sonoText">00:00</div>
+        <div class="lab" id="sonoLab">toque: começou a dormir</div>
+      </div>
+      <p style="text-align:center; color:var(--muted); font-size:13px;">Esqueceu de marcar? Registre manualmente.</p>
+    </div>
+    <div class="primarybar">
+      <button class="btn ghost" onclick="App.go('sonoManual')">Registrar horário manualmente</button>
+    </div>
+  </div>
+
+  <!-- SONO MANUAL -->
+  <div class="screen" id="screen-sonoManual">
+    <div class="topbar"><button class="backbtn" onclick="App.go('sono')">←</button><h1>Sono (manual)</h1></div>
+    <div class="content">
+      <div class="field"><label>Início</label><input type="time" id="sm-inicio"></div>
+      <div class="field"><label>Fim</label><input type="time" id="sm-fim"></div>
+    </div>
+    <div class="primarybar">
+      <button class="btn primary" onclick="App.sonoManualSalvar()">Salvar</button>
+    </div>
+  </div>
+
+  <!-- REMEDIO -->
+  <div class="screen" id="screen-remedio">
+    <div class="topbar"><button class="backbtn" onclick="App.go('home')">←</button><h1>Remédio</h1></div>
+    <div class="content">
+      <div class="field"><label>Recentes</label><div class="rowchips" id="remedio-recentes"></div></div>
+      <div class="field"><label>Nome do remédio</label><input type="text" id="rem-nome" placeholder="ex.: Vitamina D"></div>
+      <div class="field"><label>Dose</label><input type="text" id="rem-dose" placeholder="ex.: 2 gotas"></div>
+    </div>
+    <div class="primarybar">
+      <button class="btn primary" onclick="App.remedioSalvar()">Salvar</button>
+    </div>
+  </div>
+
+  <!-- MEDIDAS -->
+  <div class="screen" id="screen-medidas">
+    <div class="topbar"><button class="backbtn" onclick="App.go('home')">←</button><h1>Peso &amp; altura</h1></div>
+    <div class="content">
+      <div class="field"><label>Peso (kg)</label>
+        <div class="stepper"><button onclick="App.medidaStep('peso',-0.1)">−</button><div class="val" id="pesoVal">0,0</div><button onclick="App.medidaStep('peso',0.1)">+</button></div>
+      </div>
+      <div class="field"><label>Altura (cm)</label>
+        <div class="stepper"><button onclick="App.medidaStep('altura',-0.5)">−</button><div class="val" id="alturaVal">0,0</div><button onclick="App.medidaStep('altura',0.5)">+</button></div>
+      </div>
+      <div class="field"><label>Data</label><input type="date" id="medida-data"></div>
+    </div>
+    <div class="primarybar">
+      <button class="btn primary" onclick="App.medidaSalvar()">Salvar</button>
+    </div>
+  </div>
+
+  <!-- BANHO -->
+  <div class="screen" id="screen-banho">
+    <div class="topbar"><button class="backbtn" onclick="App.go('home')">←</button><h1>Banho</h1></div>
+    <div class="content">
+      <button class="bigtap" style="background:var(--banho)" onclick="App.banhoSalvar()">🛁 Registrar banho agora</button>
+      <button class="btn ghost" onclick="App.go('home')">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- VACINA -->
+  <div class="screen" id="screen-vacina">
+    <div class="topbar"><button class="backbtn" onclick="App.go('home')">←</button><h1>Vacina / consulta</h1></div>
+    <div class="content">
+      <div class="field"><label>O que foi</label><input type="text" id="vac-nome" placeholder="ex.: Vacina pentavalente"></div>
+      <div class="field"><label>Data</label><input type="date" id="vac-data"></div>
+      <div class="field"><label>Observação</label><textarea id="vac-obs" placeholder="ex.: chorou pouco, próxima dose em 60 dias"></textarea></div>
+    </div>
+    <div class="primarybar">
+      <button class="btn primary" onclick="App.vacinaSalvar()">Salvar</button>
+    </div>
+  </div>
+
+  <!-- OBSERVACAO -->
+  <div class="screen" id="screen-obs">
+    <div class="topbar"><button class="backbtn" onclick="App.go('home')">←</button><h1>Observação</h1></div>
+    <div class="content">
+      <div class="field"><label>Anotar algo</label><textarea id="obs-texto" placeholder="ex.: muito chorosa hoje à tarde, parece cólica"></textarea></div>
+    </div>
+    <div class="primarybar">
+      <button class="btn primary" onclick="App.obsSalvar()">Salvar</button>
+    </div>
+  </div>
+
+  <!-- HISTORICO -->
+  <div class="screen" id="screen-historico">
+    <div class="topbar"><h1>Histórico</h1></div>
+    <div class="content" id="historico-content"></div>
+    <div class="bignav">
+      <button class="navbtn" data-nav="home" onclick="App.go('home')"><span class="dot">●</span><span>Início</span></button>
+      <button class="navbtn active" data-nav="historico" onclick="App.go('historico')"><span class="dot">▤</span><span>Histórico</span></button>
+      <button class="navbtn" data-nav="resumo" onclick="App.go('resumo')"><span class="dot">◧</span><span>Resumo</span></button>
+      <button class="navbtn" data-nav="mais" onclick="App.go('mais')"><span class="dot">⋯</span><span>Mais</span></button>
+    </div>
+  </div>
+
+  <!-- RESUMO -->
+  <div class="screen" id="screen-resumo">
+    <div class="topbar"><h1>Resumo</h1></div>
+    <div class="content">
+      <div class="seg">
+        <button class="active" id="seg-dia" onclick="App.resumoSetPeriodo('dia')">Dia</button>
+        <button id="seg-semana" onclick="App.resumoSetPeriodo('semana')">Semana</button>
+      </div>
+      <div class="cards" id="resumo-cards"></div>
+    </div>
+    <div class="bignav">
+      <button class="navbtn" data-nav="home" onclick="App.go('home')"><span class="dot">●</span><span>Início</span></button>
+      <button class="navbtn" data-nav="historico" onclick="App.go('historico')"><span class="dot">▤</span><span>Histórico</span></button>
+      <button class="navbtn active" data-nav="resumo" onclick="App.go('resumo')"><span class="dot">◧</span><span>Resumo</span></button>
+      <button class="navbtn" data-nav="mais" onclick="App.go('mais')"><span class="dot">⋯</span><span>Mais</span></button>
+    </div>
+  </div>
+
+  <!-- MAIS -->
+  <div class="screen" id="screen-mais">
+    <div class="topbar"><h1>Mais</h1></div>
+    <div class="content">
+      <div class="listitem" onclick="App.go('dadosBebe')">
+        <div class="ico">👶</div>
+        <div class="txt"><div class="t1">Dados do bebê</div><div class="t2" id="mais-bebe-sub">Nome e data de nascimento</div></div>
+        <div class="chev">›</div>
+      </div>
+      <div class="listitem" onclick="Drive.toggleSignIn()">
+        <div class="ico">☁️</div>
+        <div class="txt"><div class="t1" id="drive-status-title">Sincronizar com Google Drive</div><div class="t2" id="drive-status-sub">Toque pra conectar a conta do Google</div></div>
+        <div class="chev">›</div>
+      </div>
+      <div class="listitem" onclick="App.exportarCsv()">
+        <div class="ico">📤</div>
+        <div class="txt"><div class="t1">Exportar tudo em planilha</div><div class="t2">Gera um arquivo .csv com todos os registros</div></div>
+        <div class="chev">›</div>
+      </div>
+      <div class="listitem" onclick="App.fazerBackup()">
+        <div class="ico">💾</div>
+        <div class="txt"><div class="t1">Fazer cópia de segurança</div><div class="t2">Salva um arquivo com tudo, pra guardar ou restaurar</div></div>
+        <div class="chev">›</div>
+      </div>
+      <div class="listitem" onclick="document.getElementById('restore-file').click()">
+        <div class="ico">♻️</div>
+        <div class="txt"><div class="t1">Restaurar cópia de segurança</div><div class="t2">Escolher um arquivo salvo antes</div></div>
+        <div class="chev">›</div>
+      </div>
+      <input type="file" id="restore-file" accept="application/json" style="display:none" onchange="App.restaurarBackup(this.files[0])">
+      <div class="listitem">
+        <div class="ico">ℹ️</div>
+        <div class="txt"><div class="t1">Sobre</div><div class="t2">Seus dados ficam neste celular. O Google Drive só é usado se você conectar.</div></div>
+      </div>
+    </div>
+    <div class="bignav">
+      <button class="navbtn" data-nav="home" onclick="App.go('home')"><span class="dot">●</span><span>Início</span></button>
+      <button class="navbtn" data-nav="historico" onclick="App.go('historico')"><span class="dot">▤</span><span>Histórico</span></button>
+      <button class="navbtn" data-nav="resumo" onclick="App.go('resumo')"><span class="dot">◧</span><span>Resumo</span></button>
+      <button class="navbtn active" data-nav="mais" onclick="App.go('mais')"><span class="dot">⋯</span><span>Mais</span></button>
+    </div>
+  </div>
+
+  <!-- DADOS DO BEBE -->
+  <div class="screen" id="screen-dadosBebe">
+    <div class="topbar"><button class="backbtn" onclick="App.go('mais')">←</button><h1>Dados do bebê</h1></div>
+    <div class="content">
+      <div class="field"><label>Nome do bebê</label><input type="text" id="db-nome"></div>
+      <div class="field"><label>Data de nascimento</label><input type="date" id="db-nasc"></div>
+    </div>
+    <div class="primarybar">
+      <button class="btn primary" onclick="App.salvarDadosBebe()">Salvar</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/drive.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+  }
+</script>
+</body>
+</html>
